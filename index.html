@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5학년 사회 역사 빈칸 카드</title>
+<meta name="claude:search" content="초등학교 5학년 사회 교과서 역사 단원(선사 시대부터 6·25 전쟁까지)을 시대별로 나눈 중요 낱말을 빈칸 채우기로 공부하는 플래시카드입니다. 공부하기 탭에서는 번호 빈칸을 눌러 정답 낱말을 보고, 문제 풀기 탭에서는 번호별 답을 적어 제출하면 맞았는지 틀렸는지 채점해 줍니다. 단원별로 고르거나 섞어서 풀 수 있는 학습지·문제집 형태입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 친근하고 또렷한 초등 학습지, 아이가 혼자서도 쓰기 쉬움
+   IDEA: 교실 칠판 앞에 놓인 빈칸 학습지 카드
+   PICTURE: 문제 카드 자체 — 큰 지문, 번호 빈칸, 아래 답안 칸
+   COLOUR and TYPE: 칠판 초록 대신 쪽빛 #17436b 바탕, 흰 카드, 단청 주홍 #e8553b 강조 / Jua 제목 + Noto Sans KR 본문
+   LAYOUT: 상단 단원 칩 → 카드 → 답안·채점 → 이동, 한 열 */
+:root{color-scheme:light dark;--bg:light-dark(#17436b,#0b1d2e);--card:light-dark(#ffffff,#15283b);--ink:light-dark(#1b2430,#e8eef5);--sub:light-dark(#5b6878,#9fb0c2);--line:light-dark(#dfe5ec,#2a4057);--acc:#e8553b;--ok:light-dark(#1f8a4c,#4fd18b);--no:light-dark(#d23c2a,#ff7a66);--soft:light-dark(#f2f6fa,#10202f);--onbg:#f4f8fc}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(18px,4vw,40px) max(4vw,14px) 48px}
+h1,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{color:var(--onbg);display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px;margin-bottom:16px}
+.top h1{margin:0;font-size:clamp(28px,6vw,42px);line-height:1.1;text-wrap:balance}
+.top p{margin:4px 0 0;opacity:.85;font-size:15px}
+.score{background:rgba(255,255,255,.12);border-radius:14px;padding:8px 14px;text-align:right;font-size:14px;white-space:nowrap}
+.score b{font-family:Jua,sans-serif;font-weight:400;font-size:24px;display:block;line-height:1.1}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:thin}
+.chip{flex:none;min-height:40px;border:0;border-radius:999px;padding:6px 14px;background:rgba(255,255,255,.14);color:var(--onbg);font-size:15px}
+.chip[aria-pressed=true]{background:#fff;color:#17436b;font-weight:700}
+</style>
+<header class="top">
+  <div>
+    <h1>5학년 사회 역사 빈칸 카드</h1>
+    <p>공부하기에서 낱말을 익히고, 문제 풀기에서 실력을 확인해 봐요.</p>
+  </div>
+  <div class="score quizOnly" aria-live="polite"><b id="scoreNum">0 / 0</b>맞힌 빈칸</div>
+</header>
+<style>
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(0,0,0,.22);padding:6px;border-radius:16px;margin-bottom:14px}
+.tab{min-height:50px;border:0;border-radius:12px;background:transparent;color:var(--onbg);font-family:Jua,sans-serif;font-size:19px;opacity:.75}
+.tab small{display:block;font-family:"Noto Sans KR",sans-serif;font-size:13px;opacity:.85;line-height:1.2}
+.tab[aria-selected=true]{background:#fff;color:#17436b;opacity:1}
+.study .quizOnly,.quiz .studyOnly{display:none!important}
+</style>
+<div class="tabs" role="tablist" aria-label="공부 방법">
+  <button class="tab" role="tab" id="tabStudy" data-m="study">공부하기<small>빈칸 눌러 낱말 확인</small></button>
+  <button class="tab" role="tab" id="tabQuiz" data-m="quiz">문제 풀기<small>답 적고 채점하기</small></button>
+</div>
+<nav class="chips" id="chips" aria-label="단원 고르기"></nav>
+
+<style>
+.card{background:var(--card);border-radius:22px;box-shadow:0 18px 40px rgba(0,0,0,.25);overflow:hidden}
+.cardHead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line);font-size:14px;color:var(--sub)}
+.unitTag{color:var(--acc);font-weight:700}
+.passage{padding:24px 22px 8px;font-size:clamp(18px,3.6vw,21px);line-height:2.1;word-break:keep-all}
+.blank{display:inline-flex;align-items:center;gap:6px;min-width:4.5em;justify-content:center;vertical-align:baseline;border:0;border-bottom:3px solid var(--acc);background:var(--soft);color:var(--ink);border-radius:8px 8px 2px 2px;padding:0 10px;margin:0 2px;font-size:inherit;line-height:1.5;min-height:40px;transition:background .2s}
+.blank .n{font-family:Jua,sans-serif;color:var(--acc);font-size:.95em}
+.blank .w{font-weight:700}
+span.blank{cursor:default}
+.blank.open{background:light-dark(#fff1ec,#3a2420)}
+.blank.ok{border-color:var(--ok)}.blank.no{border-color:var(--no)}
+.hint{padding:0 22px 6px;font-size:13px;color:var(--sub)}
+</style>
+<main class="card" id="card">
+  <div class="cardHead"><span class="unitTag" id="unitTag"></span><span id="pos"></span></div>
+  <div class="passage" id="passage"></div>
+  <div class="hint" id="hint"></div>
+
+<style>
+.answers{padding:14px 22px 6px;display:grid;gap:10px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
+.row label{font-family:Jua,sans-serif;font-size:20px;color:var(--acc);width:2em;text-align:center}
+.row input{width:100%;font:inherit;font-size:17px;padding:10px 12px;min-height:46px;border:2px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink)}
+.row.ok input{border-color:var(--ok)}.row.no input{border-color:var(--no)}
+.res{grid-column:2;font-size:14px;margin-top:-4px}
+.res.ok{color:var(--ok)}.res.no{color:var(--no)}
+.res:empty{display:none}
+.actions{display:flex;flex-wrap:wrap;gap:10px;padding:14px 22px 22px}
+.btn{min-height:46px;border-radius:12px;padding:8px 18px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700;flex:1 1 160px}
+.spacer{flex:1 1 0}
+.verdict{margin:0 22px;padding:10px 14px;border-radius:12px;font-weight:700;display:none}
+.verdict.show{display:block}
+.verdict.good{background:light-dark(#e6f6ec,#123222);color:var(--ok)}
+.verdict.bad{background:light-dark(#fdecea,#3a1b17);color:var(--no)}
+@media(max-width:600px){.actions .spacer{display:none}.btn{flex:1 1 40%}}
+</style>
+  <div class="answers quizOnly" id="answers"></div>
+  <div class="verdict quizOnly" id="verdict" aria-live="polite"></div>
+  <div class="actions">
+    <button class="btn main quizOnly" id="submit">제출하고 채점하기</button>
+    <button class="btn quizOnly" id="retry">다시 풀기</button>
+    <button class="btn main studyOnly" id="showAll">모두 보기</button>
+    <span class="spacer"></span>
+    <button class="btn" id="prev">← 이전</button>
+    <button class="btn" id="next">다음 →</button>
+  </div>
+</main>
+
+<style>
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.foot .btn{background:rgba(255,255,255,.12);border-color:transparent;color:var(--onbg)}
+.dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px}
+.dot{width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:var(--onbg);font-size:12px}
+.dot.cur{outline:2px solid #fff}
+.dot.ok{background:#2fb36b}.dot.no{background:var(--acc)}
+.note{color:var(--onbg);opacity:.7;font-size:13px;text-align:center;margin-top:18px}
+</style>
+<div class="dots" id="dots" aria-label="문제 목록"></div>
+<div class="foot">
+  <button class="btn" id="shuffle">문제 섞기</button>
+  <button class="btn quizOnly" id="wrongOnly">틀린 문제만</button>
+  <button class="btn" id="reset">처음부터</button>
+</div>
+<p class="note">초등 5학년 2학기 사회 교과서(1단원 유적과 유물로 살펴본 옛 사람들의 생활 · 2단원 달라지는 시대, 변화하는 생활 모습 · 3단원 식민 통치와 저항, 전쟁이 바꾼 사회와 생활)를 바탕으로 정리한 문제예요. 띄어쓰기와 ·(가운뎃점)은 채점할 때 무시해요.</p>
+</div>
+
+<script>
+{
+// 문제: [정답|다른 인정 답] 형식
+const UNITS=[
+["선사 시대",1],["고조선",1],["삼국과 가야",1],["통일신라와 발해",1],["고려",1],
+["조선 전기",2],["조선 후기",2],["개항 이후",2],
+["일제 통치 시기",3],["광복과 정부 수립",3],["6·25 전쟁",3]];
+const Q=[
+[0,"문자를 사용하기 이전, 글로 쓰인 기록이 없는 시대를 [선사 시대|선사시대]라고 한다."],
+[0,"구석기 시대 사람들은 돌을 깨뜨리거나 떼어서 만든 [뗀석기]를 주로 사용했다."],
+[0,"구석기 시대 사람들은 먹을 것을 찾아 옮겨 다니며 임시로 지은 [막집]이나 [동굴], 바위 그늘에서 생활했다."],
+[0,"구석기 시대 사람들은 [불]을 사용해 추위와 사나운 짐승을 막고 음식을 익혀 먹었다."],
+[0,"구석기 시대의 만능 도구인 [주먹 도끼|주먹도끼]가 경기도 연천군 [전곡리]에서 발견되었다."],
+[0,"신석기 시대 사람들은 돌을 갈고 다듬어 만든 [간석기]를 사용했다."],
+[0,"신석기 시대의 대표 토기인 [빗살무늬 토기|빗살무늬토기]는 음식을 보관하거나 조리할 때 썼다."],
+[0,"신석기 시대 사람들은 땅을 파고 그 위에 지붕을 덮은 [움집]에서 살았다."],
+[0,"신석기 시대에는 조, 기장 등을 기르는 [밭농사|농사]가 시작되었다."],
+[0,"신석기 시대 사람들은 [가락바퀴]로 실을 뽑아 [뼈바늘]로 옷을 만들어 입었다."],
+[0,"신석기 시대 사람들은 [갈판]과 [갈돌]로 열매 껍질을 벗기거나 곡식을 갈았다."],
+[0,"1925년 홍수로 세상에 알려진 서울 [암사동] 유적은 신석기 시대 사람들의 집터이다."],
+[0,"청동기는 [구리]에 주석이나 납을 섞어 만든 도구이다."],
+[0,"청동기 시대에 청동 거울, 방울, 검은 주로 [지배자]와 제사장의 도구나 무기로 쓰였고, 농사에는 여전히 돌과 나무 도구를 썼다."],
+[0,"청동기 시대에는 일부 지역에서 [벼농사]가 시작되었고, [반달 돌칼|반달돌칼]로 곡식을 거두었다."],
+[0,"청동기 시대 사람들은 무늬를 그리지 않은 [민무늬 토기|민무늬토기]를 주로 사용했다."],
+[0,"청동기 시대에는 거두는 곡식이 많아지면서 재산의 차이가 생기고 점차 [지배자]가 등장했다."],
+[0,"청동기 시대의 무덤인 [고인돌]은 받침돌이 커다란 [덮개돌]을 고이고 있는 모양이다."],
+[0,"고창, 화순, [강화]의 고인돌 유적은 [유네스코 세계유산|세계유산|유네스코세계유산]에 등재되었다."],
+[0,"울주 대곡리 [반구대 암각화|반구대암각화|반구대]에는 선사 시대 사람들이 바위에 새긴 그림이 남아 있다."],
+
+[1,"청동기 문화를 바탕으로 우리 역사 속 최초의 국가인 [고조선]이 세워졌다."],
+[1,"고조선의 건국 이야기는 고려 시대 승려 [일연]이 쓴 『[삼국유사]』에 실려 있다."],
+[1,"환인의 아들 [환웅]과 곰에서 사람이 된 [웅녀] 사이에서 [단군왕검|단군]이 태어났다."],
+[1,"단군왕검은 [아사달]에 수도를 정하고 나라 이름을 [조선]이라 하였다."],
+[1,"고조선은 사회 질서를 지키려고 [8조법|팔조법]을 만들었는데, 지금은 세 개 조항만 전해진다."],
+[1,"8조법을 보면 고조선은 [노비]가 있는 신분제 사회였고, [화폐|돈]를 사용했음을 알 수 있다."],
+[1,"고조선의 대표 문화유산인 [비파형 동검|비파형동검]과 [탁자식 고인돌|탁자식고인돌]의 분포로 고조선의 문화 범위를 짐작할 수 있다."],
+
+[2,"고조선이 멸망할 무렵 [철기] 문화를 바탕으로 여러 나라가 세워졌다."],
+[2,"[주몽]은 졸본 지역에 [고구려]를 세웠다."],
+[2,"고구려에서 남쪽으로 내려온 [온조]가 [백제]를 세웠다."],
+[2,"신라는 [박혁거세]가 세웠고, 가야는 [김수로]가 왕이 되었다."],
+[2,"『[삼국사기]』는 고려 시대 [김부식]이 쓴 책으로, 오늘날 남아 있는 가장 오래된 역사책이다."],
+[2,"고구려의 [광개토대왕|광개토왕]은 북쪽으로 영토를 넓히고 남쪽으로 한강 북쪽을 차지했다."],
+[2,"고구려의 [장수왕]은 수도를 [평양]으로 옮긴 뒤 한강 유역을 모두 차지했다."],
+[2,"장수왕은 아버지의 업적을 기리려고 [광개토대왕릉비|광개토대왕비|광개토왕릉비]를 세웠다."],
+[2,"백제는 [근초고왕] 때 영토를 넓히고 중국, 왜 등과 활발히 교류했다."],
+[2,"백제가 왜에 보낸 칼인 [칠지도]는 백제와 왜의 교류를 보여 준다."],
+[2,"신라의 [진흥왕]은 [화랑도|화랑]를 통해 인재를 길렀고 한강 유역을 차지했다."],
+[2,"진흥왕은 한강 유역을 차지한 것을 기념해 서울 북한산에 [순수비|진흥왕 순수비]를 세웠다."],
+[2,"삼국이 세워질 무렵 [낙동강] 유역에서는 여러 나라가 모여 [가야 연맹|가야연맹|가야]을 이루었다."],
+[2,"가야 연맹은 처음에 [금관가야]가 이끌었고, 나중에는 [대가야]가 중심이 되었다."],
+[2,"가야는 [철]을 다루는 기술이 뛰어났고, [덩이쇠]를 화폐처럼 사용했다."],
+[2,"삼국 시대에는 [귀족], [평민], [천민]으로 신분이 나뉘었다."],
+[2,"삼국은 백성의 마음을 하나로 모으고 왕권을 강화하려고 [불교]를 받아들였다."],
+[2,"옛날 무덤 속 벽이나 천장에 그린 그림을 [고분 벽화|고분벽화]라고 한다."],
+
+[3,"신라는 [당|당나라]과 연합해 백제와 고구려를 멸망시킨 뒤, 당을 물리치고 [삼국 통일|삼국통일]을 이루었다."],
+[3,"신라 [촌락 문서|촌락문서|신라 촌락 문서]에는 마을의 사람 수, 말, 논, 뽕나무 수 등이 기록되어 있다."],
+[3,"당에 유학하던 통일신라 승려가 인도와 서역을 여행하고 쓴 책은 『[왕오천축국전]』이다."],
+[3,"통일신라는 당, 일본뿐만 아니라 멀리 [서역]의 상인들과도 교류했다."],
+[3,"[불국사]는 부처의 나라를 현실에 만들고자 지은 절이고, [석굴암]은 화강암을 쌓아 동굴처럼 만든 절이다."],
+[3,"경주 불국사에는 [다보탑]과 삼층 석탑인 [석가탑]이 있다."],
+[3,"고구려 출신 [대조영]은 고구려 유민과 말갈인을 이끌고 동모산 근처에 [발해]를 세웠다."],
+[3,"발해는 [고구려]를 계승한 나라임을 주변 나라에 밝혔다."],
+[3,"당은 발해를 '바다 동쪽의 번성한 나라'라는 뜻으로 [해동성국]이라 불렀다."],
+[3,"발해의 기와와 [온돌]을 보면 발해가 고구려 문화를 이어받았음을 알 수 있다."],
+
+[4,"통일신라 말 지방에서 경제력과 군사력을 바탕으로 성장한 세력을 [호족]이라고 한다."],
+[4,"[견훤]이 후백제를, [궁예]가 후고구려를 세우며 [후삼국] 시대가 시작되었다."],
+[4,"[왕건]은 고구려를 계승한다는 뜻으로 나라 이름을 [고려]라 했다."],
+[4,"왕건은 거란에 멸망한 [발해]의 유민을 받아들였다."],
+[4,"왕건은 후대 왕들이 지켜야 할 열 가지 가르침인 [훈요 10조|훈요10조|훈요십조]를 남겼다."],
+[4,"고려는 시험으로 관리를 뽑는 [과거제|과거]를 실시해 능력 있는 관리를 뽑았다."],
+[4,"고려의 신분은 크게 [양인]과 [천인]으로 나뉘었다."],
+[4,"고려 시대에는 아들과 딸이 [유산|재산]을 똑같이 물려받고 돌아가며 [제사]를 지냈다."],
+[4,"고려의 큰 불교 행사로는 매년 초에 열린 [연등회]와 11월에 열린 [팔관회]가 있었다."],
+[4,"거란이 쳐들어오자 [서희]는 외교 담판으로 [강동 6주|강동6주]를 얻었다."],
+[4,"[강감찬]은 [귀주]에서 거란군을 크게 물리쳤다."],
+[4,"고려는 거란의 침입을 물리친 뒤 [천리장성|천리 장성]을 쌓아 외적에 대비했다."],
+[4,"개경과 가까운 항구 [벽란도]는 국제 교류의 중심지였고, [아라비아] 상인들을 통해 '코리아'라는 이름이 서양에 알려졌다."],
+[4,"몽골이 침입하자 고려는 수도를 [강화도]로 옮기고 저항했다."],
+[4,"승려 [김윤후]는 처인성과 충주성에서 백성과 함께 몽골군을 물리쳤다."],
+[4,"고려 사람들은 [상감 기법|상감기법|상감]을 활용해 독창적인 [고려청자|청자|상감 청자|상감청자]를 만들었다."],
+[4,"고려는 거란 침입 때 [초조대장경]을, 몽골 침입 때 [팔만대장경]을 만들었다."],
+[4,"팔만대장경판은 합천 [해인사] 장경판전에 보관되어 있다."],
+[4,"고려는 세계 최초로 [금속 활자|금속활자]를 발명했고, 『[직지|직지심체요절]』는 오늘날 남아 있는 가장 오래된 금속 활자 인쇄본이다."],
+[4,"[문익점]은 원에서 [목화씨|목화]를 가져와 무명옷이 널리 퍼지게 했다."],
+
+[5,"[이성계]는 일부 [신진 사대부|신진사대부]와 함께 고려를 무너뜨리고 조선을 세웠다."],
+[5,"조선은 [한양|한성]을 새 수도로 정하고 [유교]를 나라의 기본 정신으로 삼았다."],
+[5,"한양은 유교에서 강조하는 덕목인 [인의예지]를 반영해 설계되었다."],
+[5,"한양 도성의 사대문 중 남쪽 대문은 [숭례문], 동쪽 대문은 [흥인지문]이다."],
+[5,"[경복궁]은 조선에서 처음 만들어진 궁궐이다."],
+[5,"[종묘]는 역대 왕과 왕비에게 제사를 지내는 곳이고, [사직단]은 토지와 곡식의 신에게 제사를 지내는 곳이다."],
+[5,"조선은 한양에 최고 교육 기관인 [성균관]을, 지방에는 [향교]를 두었다."],
+[5,"유학자들은 [서당]이나 [서원]을 만들어 유교의 가르침을 알렸다."],
+[5,"조선은 충신, 효자, 열녀의 이야기를 그림과 함께 실은 『[삼강행실도]』를 펴냈다."],
+[5,"조선은 법전인 『[경국대전]』을 만들어 유교 중심의 통치 질서를 세웠다."],
+[5,"성인식, 혼례, 장례, 제사를 함께 이르는 말은 [관혼상제]이다."],
+[5,"조선 시대 신분은 실제로 [양반], [중인], [상민], [천민]으로 나뉘었다."],
+[5,"조선 후기로 갈수록 여성의 지위가 낮아져 [삼종지도]를 따르는 삶을 살게 되었다."],
+[5,"세종은 조선의 환경에 맞는 농사법을 정리한 『[농사직설]』을 펴냈다."],
+[5,"세종 때 비가 내린 양을 재는 [측우기]와 해, 달, 별의 움직임을 관찰하는 [혼천의]가 만들어졌다."],
+[5,"[앙부일구]는 그림자로 시각을 알려 주는 해시계이고, [자격루]는 자동으로 종을 쳐서 시각을 알려 주는 물시계이다."],
+[5,"[세종|세종대왕]은 백성이 쉽게 읽고 쓸 수 있는 글자인 [훈민정음|한글]을 창제했다."],
+[5,"세종은 왜구의 소굴인 [쓰시마섬|대마도|쓰시마]을 공격했고, 북쪽에 [4군]과 [6진]을 설치했다."],
+[5,"조선 건국 약 200년 후 일본이 조선을 침략한 전쟁을 [임진왜란]이라고 한다."],
+[5,"임진왜란 때 [이순신]이 이끄는 수군과 백성이 스스로 만든 군대인 [의병]이 활약했다."],
+[5,"[청|청나라]이 침략한 [병자호란] 때 인조는 [남한산성]으로 피신했으나 결국 항복했다."],
+
+[6,"조선 후기에 [모내기법]이 전국으로 퍼지면서 쌀 생산량이 늘었다."],
+[6,"조선 후기에 외국에서 들어온 [고구마]와 [감자]는 척박한 땅에서도 잘 자라 배고픔을 해결하는 데 도움이 되었다."],
+[6,"조선 후기에는 전국에 [장시]가 들어서고, 여러 장시를 돌아다니며 장사하는 [보부상]이 많아졌다."],
+[6,"상업이 발달하면서 [상평통보]가 만들어져 전국에서 쓰였다."],
+[6,"조선 후기에는 돈을 주고 [양반] 신분을 사는 사람이 나타나 [신분제]가 흔들렸다."],
+[6,"중국에 다녀온 사신들은 [자명종], [천리경], 세계지도 같은 서양 문물을 들여왔다."],
+[6,"백성의 삶과 연관된 현실의 사회 문제를 해결하려는 학문을 [실학]이라고 한다."],
+[6,"조선 후기에는 서양 학문으로 들어온 [천주교]와 '사람이 곧 하늘'이라고 주장한 [동학]이 퍼졌다."],
+[6,"조선 후기 서민 문화로는 『홍길동전』, 『심청전』 같은 [한글 소설|한글소설]과 소망을 담은 그림인 [민화]가 있다."],
+[6,"백성의 생활 모습을 그린 그림을 [풍속화]라고 하며, 「서당」, 「씨름」을 그린 [김홍도]가 대표 화가이다."],
+[6,"[판소리]는 소리꾼이 북 장단에 맞추어 노래와 말, 몸동작으로 이야기를 풀어 가는 공연이다."],
+[6,"[탈놀이]는 탈을 쓰고 춤을 추며 양반을 비꼬거나 사회를 비판한 연극이다."],
+
+[7,"조선은 일본과 [강화도 조약|강화도조약]을 맺고 개항했는데, 이는 최초의 근대적 조약이었으나 [불평등] 조약이었다."],
+[7,"개항 이후 오늘날 초등학교에 해당하는 [소학교]가 세워졌다."],
+[7,"개항 이후 [전등]을 쓰기 시작했고, [전신]과 [전화]로 소식을 빠르게 주고받게 되었다."],
+[7,"한성에 [전차]가 다니면서 사람들의 생활 범위가 넓어지고 유교 질서에도 변화가 나타났다."],
+[7,"개항 이후 [신문]이 만들어져 사람들이 나라 안팎의 새로운 소식을 접할 수 있었다."],
+[7,"개항 이후 도시를 중심으로 명동 성당 같은 [서양식 건물|서양식건물]이 들어섰다."],
+
+[8,"[대한 제국|대한제국]은 조선의 왕 고종이 황제로 즉위하고 자주독립을 내세우며 선포한 나라이다."],
+[8,"일제는 [을사늑약|을사조약]을 맺어 대한 제국의 [외교권]을 빼앗았다."],
+[8,"고종은 네덜란드 [헤이그]에서 열린 평화 회의에 [특사]를 보내 을사늑약이 무효임을 알리려 했다."],
+[8,"고종이 강제로 물러나고 대한 제국 [군대]가 해산되자 군인들이 [의병]에 참여했다."],
+[8,"[안중근]은 만주 [하얼빈역|하얼빈]에서 [이토 히로부미]를 처단했다."],
+[8,"대한 제국은 [1910]년에 일제에 나라를 빼앗겼다."],
+[8,"일제는 [조선 총독부|조선총독부]를 설치하고, [헌병]에게 경찰 임무를 맡겨 우리 민족을 감시했다."],
+[8,"일제가 시행한 [토지 조사 사업|토지조사사업]으로 많은 농민이 농사지을 땅을 잃었다."],
+[8,"[이회영]은 만주에 [신흥 무관 학교|신흥무관학교|신흥 강습소|신흥강습소]를 세워 독립군을 길렀다."],
+[8,"[안창호]는 미국에서 [흥사단]을 만들어 민족의 실력을 키우는 데 앞장섰다."],
+[8,"1919년 3월 1일 민족 대표들이 [독립 선언서|독립선언서]를 발표하면서 [3·1 운동|삼일운동|31운동|3.1운동]이 시작되었다."],
+[8,"학생과 시민들은 [탑골 공원|탑골공원]에서 독립 선언서를 낭독하고 만세 시위를 벌였다."],
+[8,"이화 학당 학생 [유관순]은 고향 [천안]으로 내려가 만세 시위를 이끌었다."],
+[8,"1919년 9월 중국 [상하이]에 [대한민국 임시 정부|대한민국임시정부|임시 정부|임시정부]가 수립되었다."],
+[8,"[김구]는 독립운동에 활력을 불어넣고자 [한인 애국단|한인애국단]을 조직했다."],
+[8,"한인 애국단의 [이봉창]은 도쿄에서, [윤봉길]은 상하이 [훙커우 공원|훙커우공원|홍커우 공원|홍커우공원]에서 의거를 일으켰다."],
+[8,"'우리가 만든 것 우리가 쓰자'를 내세운 [물산 장려 운동|물산장려운동]은 토산품 사용을 강조했다."],
+[8,"한글 연구 단체인 [조선어 학회|조선어학회]는 우리말 사전을 편찬하려고 노력했다."],
+[8,"학생들이 중심이 되어 한글을 가르치고 농민의 생활을 돕는 [농촌 계몽 운동|농촌계몽운동]을 벌였다."],
+[8,"[순종]의 장례식 날 학생들이 만세 시위를 벌인 일을 [6·10 만세 운동|610만세운동|6.10만세운동|육십만세운동]이라고 한다."],
+[8,"한국 학생 차별에 항의하며 광주에서 시작되어 전국으로 퍼진 운동은 [광주 학생 항일 운동|광주학생항일운동]이다."],
+[8,"[홍범도]가 이끈 독립군은 [봉오동]에서, 김좌진과 홍범도의 연합 부대는 [청산리]에서 일본군을 물리쳤다."],
+[8,"일제가 건설한 [철도]는 주로 군대를 이동시키고 우리 자원을 일본으로 실어 나르는 데 쓰였다."],
+[8,"일제는 우리 민족정신을 없애려고 [신사]에 절하게 하고 [성과 이름|성명|이름]을 일본식으로 바꾸게 했다."],
+[8,"[신채호]는 고대 국가의 역사를 연구해 일제의 역사 왜곡에 맞섰다."],
+[8,"대한민국 임시 정부는 [한국광복군|광복군|한국 광복군]을 창설해 일본과의 전쟁에 나섰다."],
+
+[9,"1945년 [8월 15일|8월15일|815]에 우리 민족은 일본에 빼앗겼던 나라를 되찾는 [광복]을 맞이했다."],
+[9,"광복 후 북위 [38도선|38선]을 경계로 남쪽에는 [미군]이, 북쪽에는 [소련군]이 들어왔다."],
+[9,"국제 연합(UN)의 결정에 따라 1948년 남한에서만 [5·10 총선거|510총선거|5.10총선거|총선거]가 실시되었다."],
+[9,"헌법을 만든 제1대 국회를 [제헌 국회|제헌국회]라고 하며, 7월 17일에 [헌법]을 공포했다."],
+[9,"1948년 8월 15일 [대한민국 정부|대한민국정부]가 수립되었고, 첫 번째 대통령은 [이승만]이다."],
+[9,"광복 후 학교에서는 [우리말|한국어]로 수업을 했고, 사람들은 원래의 [성과 이름|성명|이름]을 쓸 수 있게 되었다."],
+
+[10,"1950년 6월 25일 [북한군]이 38도선을 넘어 쳐들어오면서 [6·25 전쟁|625전쟁|6.25전쟁|육이오전쟁|한국전쟁]이 시작되었다."],
+[10,"전쟁 초기 국군은 북한군에 밀려 [낙동강] 이남까지 후퇴했다."],
+[10,"국군과 [국제 연합군|국제연합군|유엔군|UN군]은 [인천 상륙 작전|인천상륙작전]에 성공해 서울을 되찾았다."],
+[10,"[중국군]이 북한을 도우려고 참전하자 국군과 국제 연합군은 다시 서울을 빼앗기고 후퇴했다."],
+[10,"1953년 7월 [정전 협정|정전협정|휴전 협정|휴전협정]이 체결되어 [휴전선]이 설정되었다."],
+[10,"전쟁 중 임시 수도였던 [부산]에는 전국에서 온 피란민들이 모여 살았다."],
+[10,"학생들은 전쟁 중에도 임시로 만든 [천막 학교|천막학교]에서 공부했다."],
+[10,"[흥남 철수 작전|흥남철수작전|흥남 철수] 때 메러디스 빅토리호는 피란민 1만 4천 명을 태워 구했다."],
+[10,"6·25 전쟁으로 가족과 헤어진 [이산가족]과 부모를 잃은 [전쟁고아]가 많이 생겼다."]
+];
+const cards=Q.map((q,i)=>{const ans=[];const parts=q[1].split(/\[([^\]]+)\]/);return{id:i,unit:q[0],parts,ans:parts.filter((_,k)=>k%2).map(s=>s.split('|'))}});
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.toLowerCase().replace(/[\s·•.\-ㆍ'"’,()]/g,'');
+const circ=n=>'①②③④⑤⑥⑦⑧⑨'[n]||(n+1);
+
+let mode=location.hash==='#quiz'?'quiz':'study',peek={},unit=0,list=[],idx=0,state={};// state[id]={inputs:[],peek:[],result:[]}
+try{const s=JSON.parse(localStorage.getItem('hist5v3')||'{}');if(s.state)state=s.state;if(typeof s.unit==='number')unit=s.unit}catch(e){}
+const save=()=>{try{localStorage.setItem('hist5v3',JSON.stringify({state,unit}))}catch(e){}};
+const st=c=>state[c.id]||(state[c.id]={inputs:c.ans.map(()=>''),result:null});
+const pk=c=>peek[c.id]||(peek[c.id]=c.ans.map(()=>false));
+
+function build(mode){
+  let base=cards.filter(c=>unit<0||c.unit===unit);
+  if(mode==='wrong')base=base.filter(c=>{const r=state[c.id]&&state[c.id].result;return r&&r.some(x=>x!=='ok')});
+  if(mode==='shuffle')base=base.slice().sort(()=>Math.random()-.5);
+  let empty=false;
+  if(!base.length){base=cards.filter(c=>unit<0||c.unit===unit);empty=mode==='wrong'}
+  list=base;idx=0;render();
+  if(empty)flash('지금은 틀린 문제가 없어요. 전체 문제를 보여 줄게요.');
+}
+function flash(t){const v=$('verdict');v.textContent=t;v.className='verdict show good'}
+
+function chips(){
+  $('chips').innerHTML=['전체',...UNITS.map(u=>u[0])].map((u,i)=>`<button class="chip" data-u="${i-1}" aria-pressed="${unit===i-1}">${esc(u)}</button>`).join('');
+}
+function score(){
+  let ok=0,tot=0;for(const c of cards){if(unit>=0&&c.unit!==unit)continue;const r=state[c.id]&&state[c.id].result;tot+=c.ans.length;if(r)ok+=r.filter(x=>x==='ok').length}
+  $('scoreNum').textContent=ok+' / '+tot;
+}
+function render(){
+  const c=list[idx],s=st(c);
+  $('unitTag').textContent=UNITS[c.unit][1]+'단원 · '+UNITS[c.unit][0];
+  $('pos').textContent=(idx+1)+' / '+list.length+'번 카드';
+  let k=0;
+  $('passage').innerHTML=c.parts.map((p,i)=>{
+    if(i%2===0)return esc(p);
+    const n=k++;
+    if(mode==='study'){const open=pk(c)[n];return `<button class="blank${open?' open':''}" data-b="${n}" aria-label="${n+1}번 빈칸, 눌러서 낱말 ${open?'가리기':'보기'}"><span class="n">${circ(n)}</span>${open?`<span class="w">${esc(c.ans[n][0])}</span>`:''}</button>`}
+    const r=s.result?(s.result[n]==='ok'?' ok':' no'):'';
+    return `<span class="blank${s.result?' open':''}${r}"><span class="n">${circ(n)}</span>${s.result?`<span class="w">${esc(c.ans[n][0])}</span>`:''}</span>`;
+  }).join('');
+  $('answers').innerHTML=c.ans.map((a,n)=>{
+    const r=s.result?s.result[n]:'';
+    let msg='';
+    if(r==='ok')msg='맞았어요!';
+    else if(r)msg='틀렸어요. 정답: '+a[0];
+    return `<div class="row ${r==='ok'?'ok':r?'no':''}"><label for="in${n}">${circ(n)}</label><input id="in${n}" data-i="${n}" autocomplete="off" placeholder="${n+1}번 답을 적어요" value="${esc(s.inputs[n])}"><div class="res ${r==='ok'?'ok':'no'}">${esc(msg)}</div></div>`;
+  }).join('');
+  const v=$('verdict');
+  if(s.result){const ok=s.result.filter(x=>x==='ok').length;v.textContent=ok===c.ans.length?`모두 맞았어요! (${ok}/${c.ans.length})`:`${c.ans.length}개 중 ${ok}개 맞았어요. 빨간 칸을 다시 확인해 봐요.`;v.className='verdict show '+(ok===c.ans.length?'good':'bad')}
+  else{v.className='verdict';v.textContent=''}
+  document.body.className=mode;
+  $('tabStudy').setAttribute('aria-selected',mode==='study');$('tabQuiz').setAttribute('aria-selected',mode==='quiz');
+  $('hint').textContent=mode==='study'?'번호 빈칸을 누르면 낱말이 보여요. 한 번 더 누르면 다시 가려져요.':'빈칸에 들어갈 낱말을 번호에 맞춰 적고 제출해 보세요. Enter를 누르면 다음 칸으로 넘어가요.';
+  $('showAll').textContent=pk(c).every(x=>x)?'모두 가리기':'모두 보기';
+  $('prev').disabled=idx===0;$('next').disabled=idx===list.length-1;
+  $('dots').innerHTML=list.map((d,i)=>{const r=state[d.id]&&state[d.id].result;const cl=r?(r.every(x=>x==='ok')?' ok':' no'):'';return `<button class="dot${cl}${i===idx?' cur':''}" data-d="${i}" aria-label="${i+1}번 카드">${i+1}</button>`}).join('');
+  score();save();
+}
+function grade(){
+  const c=list[idx],s=st(c);
+  s.inputs=c.ans.map((_,n)=>$('in'+n).value);
+  s.result=c.ans.map((a,n)=>a.some(x=>norm(x)===norm(s.inputs[n]))&&norm(s.inputs[n])?'ok':'no');
+  render();
+}
+
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;unit=+b.dataset.u;chips();build()});
+$('passage').addEventListener('click',e=>{const b=e.target.closest('button.blank');if(!b||mode!=='study')return;const p=pk(list[idx]),n=+b.dataset.b;p[n]=!p[n];render()});
+$('answers').addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;st(list[idx]).inputs[+i]=e.target.value;save()});
+$('answers').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();const n=+e.target.dataset.i,nx=$('in'+(n+1));if(nx)nx.focus();else grade()});
+function keep(){if(mode!=='quiz')return;const c=list[idx],s=st(c);c.ans.forEach((_,n)=>{const el=$('in'+n);if(el)s.inputs[n]=el.value})}
+$('submit').onclick=grade;
+$('showAll').onclick=()=>{const c=list[idx],p=pk(c),all=p.every(x=>x);peek[c.id]=c.ans.map(()=>!all);render()};
+function setMode(m){if(m===mode)return;if(mode==='quiz')keep();mode=m;try{history.replaceState(null,'','#'+m)}catch(e){location.hash=m}render();scrollTo(0,0)}
+$('tabStudy').onclick=()=>setMode('study');$('tabQuiz').onclick=()=>setMode('quiz');
+addEventListener('hashchange',()=>setMode(location.hash==='#quiz'?'quiz':'study'));
+$('retry').onclick=()=>{const c=list[idx];state[c.id]=null;delete state[c.id];render();const f=$('in0');if(f)f.focus()};
+$('prev').onclick=()=>{keep();if(idx>0){idx--;render()}};
+$('next').onclick=()=>{keep();if(idx<list.length-1){idx++;render()}};
+$('dots').addEventListener('click',e=>{const b=e.target.closest('.dot');if(!b)return;keep();idx=+b.dataset.d;render()});
+$('shuffle').onclick=()=>build('shuffle');
+$('wrongOnly').onclick=()=>build('wrong');
+$('reset').onclick=()=>{if(mode==='quiz')state={};peek={};build()};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+
+chips();build();
+}
+</script>
+</body>
+</html>
